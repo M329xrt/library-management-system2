@@ -12,18 +12,55 @@ export class BooksService {
     try { return await this.prisma.book.create({ data: { ...dto, title: dto.title.trim(), author: dto.author.trim(), isbn: dto.isbn.trim(), available: true }, include: { genre: true } }); }
     catch (e) { if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new ConflictException('A book with this ISBN already exists'); if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003') throw new NotFoundException('The selected genre does not exist'); throw e; }
   }
-  async findAll(query: BooksQueryDto) {
-    const page = query.page ?? 1; const limit = query.limit ?? 10;
-    const where: Prisma.BookWhereInput = {
-      ...(query.genreId ? { genreId: query.genreId } : {}),
-      ...(query.search?.trim() ? { OR: [ { title: { contains: query.search.trim(), mode: 'insensitive' } }, { author: { contains: query.search.trim(), mode: 'insensitive' } } ] } : {}),
-    };
-    const [data, total] = await this.prisma.$transaction([
-      this.prisma.book.findMany({ where, include: { genre: true }, orderBy: { title: 'asc' }, skip: (page - 1) * limit, take: limit }),
-      this.prisma.book.count({ where }),
-    ]);
-    return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } };
-  }
+ 
+async findAll(query: BooksQueryDto) {
+  const page = query.page ?? 1;
+  const limit = query.limit ?? 10;
+
+  const where: Prisma.BookWhereInput = {
+    ...(query.genreId ? { genreId: query.genreId } : {}),
+    ...(query.search?.trim()
+      ? {
+          OR: [
+            {
+              title: {
+                contains: query.search.trim(),
+                mode: 'insensitive',
+              },
+            },
+            {
+              author: {
+                contains: query.search.trim(),
+                mode: 'insensitive',
+              },
+            },
+          ],
+        }
+      : {}),
+  };
+
+  const [data, total] = await Promise.all([
+    this.prisma.book.findMany({
+      where,
+      include: { genre: true },
+      orderBy: { title: 'asc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    this.prisma.book.count({ where }),
+  ]);
+
+  return {
+    data,
+    meta: {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+}
+
   async findOne(id: number) {
     const book = await this.prisma.book.findUnique({ where: { id }, include: { genre: true } });
     if (!book) throw new NotFoundException(`Book ${id} was not found`);
