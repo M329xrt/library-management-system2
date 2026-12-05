@@ -40,6 +40,13 @@ function HomePage() {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-7xl px-6 py-10">
+          <nav className="mb-8 flex flex-wrap gap-4 border-b pb-4">
+      <a href="/" className="text-blue-600">Catalogue</a>
+      <a href="/login" className="text-blue-600">Login</a>
+      <a href="/register" className="text-blue-600">Register</a>
+      <a href="/reading-list" className="text-blue-600">Reading List</a>
+      <a href="/booking" className="text-blue-600">Book a Space</a>
+    </nav>
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">
           Library Catalogue
