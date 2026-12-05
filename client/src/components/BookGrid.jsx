@@ -72,4 +72,4 @@ function BookGrid({ genreId, search }) {
   )
 }
 
-export default BookGrid
+export default BookGrid;

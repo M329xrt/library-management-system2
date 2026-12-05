@@ -1,5 +1,7 @@
-
 import { Routes, Route } from 'react-router-dom'
+import { ReadingListProvider } from './context/ReadingListContext'
+
+import Navbar from './components/Navbar'
 import HomePage from './pages/HomePage'
 import BookDetail from './pages/BookDetail'
 import LoginPage from './pages/LoginPage'
@@ -10,17 +12,34 @@ import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/books/:id" element={<BookDetail />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+    <ReadingListProvider>
+      <Navbar />
 
-      <Route element={<ProtectedRoute />}>
-        <Route path="/reading-list" element={<ReadingListPage />} />
-        <Route path="/booking" element={<SpaceBookingPage />} />
-      </Route>
-    </Routes>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/books/:id" element={<BookDetail />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        <Route
+          path="/reading-list"
+          element={
+            <ProtectedRoute>
+              <ReadingListPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/booking"
+          element={
+            <ProtectedRoute>
+              <SpaceBookingPage />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </ReadingListProvider>
   )
 }
 

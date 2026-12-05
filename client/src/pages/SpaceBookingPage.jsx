@@ -1,14 +1,11 @@
-
 import { useState } from 'react'
 
 function SpaceBookingPage() {
   const [form, setForm] = useState({
-    name: '',
-    email: '',
     space: '',
     date: '',
-    time: '',
-    purpose: '',
+    startTime: '',
+    endTime: '',
   })
 
   const [message, setMessage] = useState('')
@@ -22,50 +19,39 @@ function SpaceBookingPage() {
 
   function handleSubmit(e) {
     e.preventDefault()
-    setMessage('Your booking request has been recorded for demonstration. Backend submission will be added next week.')
+
+    if (form.endTime <= form.startTime) {
+      setMessage('End time must be later than start time.')
+      return
+    }
+
+    setMessage('Your booking request has been recorded for demonstration.')
 
     setForm({
-      name: '',
-      email: '',
       space: '',
       date: '',
-      time: '',
-      purpose: '',
+      startTime: '',
+      endTime: '',
     })
   }
 
   return (
     <main className="mx-auto mt-10 max-w-xl rounded-lg border bg-white p-6 shadow-sm">
-      <h1 className="mb-2 text-2xl font-bold">Book a Study Space</h1>
+      <h1 className="mb-2 text-2xl font-bold">
+        Book a Study Space
+      </h1>
+
       <p className="mb-6 text-gray-600">
-        Complete the form to request a library study space.
+        Select a space and your preferred booking time.
       </p>
 
       {message && (
-        <p className="mb-4 rounded bg-green-100 p-3 text-green-800">
+        <p className="mb-4 rounded bg-blue-100 p-3 text-blue-800">
           {message}
         </p>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          name="name"
-          value={form.name}
-          onChange={handleChange}
-          placeholder="Full name"
-          required
-          className="w-full rounded border p-3"
-        />
-
-        <input
-          name="email"
-          type="email"
-          value={form.email}
-          onChange={handleChange}
-          placeholder="Email address"
-          required
-          className="w-full rounded border p-3"
-        />
 
         <select
           name="space"
@@ -81,8 +67,8 @@ function SpaceBookingPage() {
         </select>
 
         <input
-          name="date"
           type="date"
+          name="date"
           value={form.date}
           onChange={handleChange}
           min={new Date().toISOString().split('T')[0]}
@@ -90,31 +76,40 @@ function SpaceBookingPage() {
           className="w-full rounded border p-3"
         />
 
-        <input
-          name="time"
-          type="time"
-          value={form.time}
-          onChange={handleChange}
-          required
-          className="w-full rounded border p-3"
-        />
+        <label className="block">
+          Start Time
+          <input
+            type="time"
+            name="startTime"
+            value={form.startTime}
+            onChange={handleChange}
+            required
+            className="mt-1 w-full rounded border p-3"
+          />
+        </label>
 
-        <textarea
-          name="purpose"
-          value={form.purpose}
-          onChange={handleChange}
-          placeholder="Purpose of booking"
-          required
-          rows={3}
-          className="w-full rounded border p-3"
-        />
+        <label className="block">
+          End Time
+          <input
+            type="time"
+            name="endTime"
+            value={form.endTime}
+            onChange={handleChange}
+            required
+            className="mt-1 w-full rounded border p-3"
+          />
+        </label>
 
-        <button className="w-full rounded bg-blue-600 p-3 text-white hover:bg-blue-700">
+        <button
+          type="submit"
+          className="w-full rounded bg-blue-600 p-3 text-white hover:bg-blue-700"
+        >
           Submit Booking Request
         </button>
+
       </form>
     </main>
   )
 }
 
-export default SpaceBookingPage
+export default SpaceBookingPage;
